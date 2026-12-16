@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Gift &amp; Nnanna | #GN2027</title>
+<meta name="description" content="You are invited to celebrate our union in marriage.">
+<link rel="canonical" href="https://gocportfolio.github.io/gn2027/">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Gift &amp; Nnanna">
+<meta property="og:title" content="Gift &amp; Nnanna | #GN2027">
+<meta property="og:description" content="You are invited to celebrate our union in marriage.">
+<meta property="og:url" content="https://gocportfolio.github.io/gn2027/">
+<meta property="og:image" content="https://gocportfolio.github.io/gn2027/assets/og-image-2.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A sealed emerald envelope reading You Are Invited, with the initials G and N">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Gift &amp; Nnanna | #GN2027">
+<meta name="twitter:description" content="You are invited to celebrate our union in marriage.">
+<meta name="twitter:image" content="https://gocportfolio.github.io/gn2027/assets/og-image-2.jpg">
+<meta name="theme-color" content="#04452a">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" as="image" href="assets/envelope-card.webp"><link rel="preload" as="image" href="assets/hero.webp">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Great+Vibes&family=Montserrat:wght@400;600&display=swap" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="styles.css">
+</head><body>
+<a class="skip-link" href="#main">Skip to content</a>
+<noscript><p class="ns">Gift &amp; Nnanna invite you to their wedding on Sunday, 3rd January 2027, 10:00 AM, Arochukwu, Abia State. RSVP: 08062193084.</p></noscript>
+
+<div id="intro" role="dialog" aria-label="Wedding invitation envelope">
+ <button id="skip" class="ui" type="button">Skip</button>
+ <div class="env" id="env">
+  <div class="pcard" id="pc"><img src="assets/envelope-card.webp" width="900" height="1050" alt="Gift and Nnanna"></div>
+  <div class="eback"></div><div class="flap" id="flap"></div><div class="efront"></div>
+  <button id="seal" type="button" aria-label="Open the invitation"><span class="sh a" data-cfg="site.initials"></span><span class="sh b" data-cfg="site.initials"></span></button>
+  <p class="inv">YOU ARE INVITED</p><p class="dear" id="dear"></p><p class="hint">Tap the seal to open</p>
+ </div>
+</div>
+<button id="mute" class="ui" type="button" aria-label="Mute music" aria-pressed="false">♪</button>
+<div id="toast" role="status" aria-live="polite"></div>
+<audio id="music" src="assets/music.mp3" loop preload="none"></audio>
+
+<main id="main">
+<section class="hero" id="top">
+ <img src="assets/hero.webp" width="912" height="1280" alt="Gift and Nnanna in matching emerald green outfits">
+ <div class="hero-t"><p class="lbl" data-cfg="site.hashtag"></p><p class="tag" data-cfg="site.tagline"></p>
+  <h1><span class="script gold-text" data-cfg="site.heroBride"></span> <i>&amp;</i> <span class="script gold-text" data-cfg="site.heroGroom"></span></h1>
+  <p class="cap" data-cfg="date.label"></p><p class="lbl" data-cfg="date.city"></p><a class="cue" href="#card" aria-label="Scroll to the invitation">⌄</a></div>
+</section>
+
+<section class="paperwrap" id="card"><div class="paper"><div class="inner">
+ <svg class="rings" viewBox="0 0 60 60" aria-hidden="true"><g fill="none" stroke="#9a7430" stroke-width="1.5"><circle cx="24" cy="32" r="10"/><circle cx="36" cy="32" r="10"/><path d="M8 40c-6-14 4-28 22-30M52 40c6-14-4-28-22-30"/></g></svg>
+ <p class="lbl" data-cfg="site.hashtag"></p><p class="tag dk" data-cfg="site.tagline"></p>
+ <p class="small" id="guestline"></p>
+ <p class="small">With the consent and blessings of both families</p>
+ <div class="person"><p class="cap"><span data-cfg="bride.title"></span> <span data-cfg="bride.given"></span></p><p class="script gold-dk big" data-cfg="bride.surname"></p><p class="par" data-cfg="bride.parents"></p></div>
+ <img class="swash" src="assets/swash.svg" alt="" width="240" height="20"><p class="amp script gold-dk">&amp;</p>
+ <div class="person"><p class="cap"><span data-cfg="groom.title"></span> <span data-cfg="groom.given"></span></p><p class="script gold-dk big" data-cfg="groom.surname"></p><p class="par" data-cfg="groom.parents"></p></div>
+ <p class="small">Joyfully invite you to celebrate our union in marriage on</p>
+ <p class="cap lg" data-cfg="date.label"></p><p class="cap" data-cfg="date.timeLabel"></p>
+ <h2 class="cap sm">Colours of the Day</h2><div class="sw" id="sw1"></div>
+</div></div></section>
+
+<section class="dark" id="count"><div class="wrap">
+ <h2 class="script gold-text">Counting down</h2>
+ <div class="cd" id="cd" role="timer" aria-live="off"><div><b id="cd-d">0</b><span>Days</span></div><div><b id="cd-h">0</b><span>Hours</span></div><div><b id="cd-m">0</b><span>Minutes</span></div><div><b id="cd-s">0</b><span>Seconds</span></div></div>
+ <p class="married" id="married" hidden>We are married!</p>
+ <div class="btns"><a class="btn" id="gcal" target="_blank" rel="noopener">Add to Google Calendar</a><button class="btn alt" id="ics" type="button">Apple / Outlook (.ics)</button></div>
+</div></section>
+
+<section id="venues"><div class="wrap"><h2 class="script gold-dk">Date and venue</h2><div class="cards" id="venueCards"></div></div></section>
+
+<section class="dark" id="father" hidden><div class="wrap"><p class="lbl">Father of the Day</p><p class="cap lg" data-cfg="father.name"></p><p class="it" data-cfg="father.role"></p></div></section>
+
+<section class="soft" id="story"><div class="wrap"><h2 class="script gold-dk">Our story</h2><p class="it" data-cfg="story.intro"></p><div class="tl" id="tl"></div><p class="closing script gold-dk" data-cfg="story.closing"></p></div></section>
+
+<section id="gallery"><div class="wrap"><h2 class="script gold-dk">Gallery</h2><div class="masonry" id="mas"></div></div></section>
+
+<section class="dark" id="toastS"><div class="wrap"><h2 class="script gold-text">Wedding toast</h2><div id="toastLines"></div></div></section>
+
+<section id="rsvp"><div class="wrap narrow"><h2 class="script gold-dk">RSVP</h2>
+<form id="rf" novalidate>
+ <div class="hp" aria-hidden="true"><label>Leave blank<input name="website" tabindex="-1" autocomplete="off"></label></div>
+ <label>Your name<input name="name" id="rn" autocomplete="name" aria-describedby="e-n" required><span class="err" id="e-n"></span></label>
+ <label>Phone<input name="phone" id="rp" type="tel" autocomplete="tel" aria-describedby="e-p" required><span class="err" id="e-p"></span></label>
+ <label>Will you attend?<select name="attending" id="ra"><option>Joyfully accept</option><option>Regretfully decline</option></select></label>
+ <label>Number of guests<input name="guests" id="rg" type="number" min="1" max="10" value="1"></label>
+ <label>Message (optional)<textarea name="message" rows="3"></textarea></label>
+ <button class="btn" type="submit">Send RSVP</button>
+ <p id="rs" role="status" aria-live="polite"></p>
+</form>
+<div class="btns"><a class="btn alt" id="wa" target="_blank" rel="noopener">RSVP on WhatsApp</a><a class="btn alt" id="call">Call to RSVP</a></div>
+</div></section>
+
+<section class="soft" id="gifts"><div class="wrap narrow"><h2 class="script gold-dk">Gifts</h2><p data-cfg="gifts.message"></p>
+ <div class="paper bank"><p class="cap" data-cfg="gifts.bank"></p><p class="acct" id="acct" data-cfg="gifts.number"></p><p data-cfg="gifts.name"></p><button class="btn" id="copy" type="button">Copy account number</button></div>
+</div></section>
+
+<section id="faq"><div class="wrap narrow"><h2 class="script gold-dk">Good to know</h2><div id="faqList"></div></div></section>
+
+<section class="dark" id="vendors"><div class="wrap"><h2 class="script gold-text">Special people</h2><ul class="vend" id="vl"></ul></div></section>
+
+<footer class="dark"><div class="wrap">
+ <img class="arch" id="fimg" src="assets/gown.webp" width="914" height="1280" alt="Gift and Nnanna" loading="lazy">
+ <p class="script gold-text big" data-cfg="site.initials"></p><p class="lbl" data-cfg="site.hashtag"></p><p class="tag" data-cfg="site.tagline"></p>
+ <p class="it" data-cfg="footer.thanks"></p>
+ <button class="btn" id="share" type="button">Share on WhatsApp</button>
+ <p class="script gold-text lg2"><span data-cfg="site.heroBride"></span> &amp; <span data-cfg="site.heroGroom"></span></p>
+</div></footer>
+</main>
+
+<div id="lb" role="dialog" aria-modal="true" aria-label="Photo viewer" hidden>
+ <button class="ui lbx" id="lbc" type="button" aria-label="Close">✕</button>
+ <button class="ui lbn p" id="lbp" type="button" aria-label="Previous photo">‹</button>
+ <figure><img id="lbi" alt=""><figcaption id="lbt"></figcaption></figure>
+ <button class="ui lbn n" id="lbn" type="button" aria-label="Next photo">›</button>
+</div>
+<script src="script.js"></script>
+</body></html>

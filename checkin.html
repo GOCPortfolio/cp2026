@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Guest check-in | Cynthia &amp; Promise</title>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<style>
+  :root{--deep:#2b0634;--plum:#4a0b59;--main:#9103a3;--gold:#ffaf1a;--gold-l:#ffe3a1;--ok:#0f8a4b;--warn:#c27500;--bad:#b3122e}
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;background:linear-gradient(180deg,var(--deep),#1d0425);color:#fdf6ea;font:18px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;padding:20px 16px 60px}
+  main{max-width:480px;margin:0 auto}
+  h1{font:600 1.2rem Georgia,serif;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);text-align:center;margin:8px 0 2px}
+  .sub{text-align:center;color:var(--gold-l);font-size:.9rem;margin:0 0 20px}
+  .panel{background:rgba(255,255,255,.07);border:1px solid rgba(255,175,26,.4);border-radius:14px;padding:16px;margin-bottom:16px}
+  label{display:block;font-size:.78rem;letter-spacing:.12em;text-transform:uppercase;color:var(--gold-l);margin-bottom:6px}
+  input{width:100%;min-height:52px;border-radius:10px;border:1.5px solid #cdb98f;background:#fffdf9;color:#2b0634;font-size:18px;padding:10px 14px}
+  input:focus-visible,button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+  .row{display:flex;gap:10px}.row>*{flex:1}
+  button{min-height:52px;border-radius:12px;border:0;font:600 .9rem system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;padding:0 18px;background:linear-gradient(135deg,#ffe9b5,#ffaf1a 55%,#d98900);color:#2b0634;cursor:pointer}
+  button.ghost{background:transparent;border:1.5px solid var(--gold);color:var(--gold)}
+  button[disabled]{opacity:.5}
+  video{width:100%;border-radius:12px;background:#000;aspect-ratio:1;object-fit:cover}
+  #camBox{position:relative;margin-top:12px}
+  #camBox::after{content:"";position:absolute;inset:18%;border:3px solid var(--gold);border-radius:14px;pointer-events:none}
+  .res{border-radius:16px;padding:22px 18px;text-align:center;margin-top:6px;border:2px solid}
+  .res.ok{background:rgba(15,138,75,.22);border-color:var(--ok)}
+  .res.warn{background:rgba(194,117,0,.25);border-color:var(--warn)}
+  .res.bad{background:rgba(179,18,46,.25);border-color:var(--bad)}
+  .res .big{font:700 1.5rem system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase}
+  .res .nm{font:600 1.7rem Georgia,serif;margin:8px 0 2px}
+  .res .meta{color:var(--gold-l)}
+  .stepper{display:flex;align-items:center;justify-content:center;gap:14px;margin:14px 0 4px}
+  .stepper button{width:52px;padding:0;font-size:1.6rem}
+  .stepper b{font-size:2rem;min-width:2ch}
+  .msg{min-height:1.4em;font-size:.9rem;color:var(--gold-l);margin-top:8px}
+  .msg.bad{color:#ff9aa9}
+</style>
+</head>
+<body>
+<main>
+  <h1>Guest check-in</h1>
+  <p class="sub">Cynthia &amp; Promise &middot; for ushers only</p>
+
+  <section class="panel" aria-labelledby="pinH">
+    <label id="pinH" for="pin">Staff PIN</label>
+    <div class="row"><input id="pin" type="password" inputmode="text" autocomplete="off" placeholder="Enter PIN"><button id="pinBtn" type="button" style="flex:0 0 auto">Unlock</button></div>
+    <p class="msg" id="pinMsg" role="status"></p>
+  </section>
+
+  <section class="panel" id="work" hidden aria-label="Scan or enter a pass">
+    <button id="scanBtn" type="button" style="width:100%">Scan QR pass with camera</button>
+    <div id="camBox" hidden><video id="vid" playsinline muted></video></div>
+    <p class="msg" id="camMsg" role="status"></p>
+    <label for="code" style="margin-top:14px">Or type the pass code</label>
+    <div class="row"><input id="code" type="text" autocapitalize="characters" autocomplete="off" placeholder="CP26-XXXXXXXX"><button id="lookBtn" type="button" style="flex:0 0 auto">Look up</button></div>
+  </section>
+
+  <section id="result" aria-live="assertive"></section>
+</main>
+
+<script>
+/* ---- the same Apps Script web app URL that is in script.js (rsvp.endpoint) ---- */
+const ENDPOINT = 'https://script.google.com/macros/s/AKfycbwBfEEtPswicZDidey1kuHefjYJCVcmYl2m5hFolSFpVS_bYcr9XgWvZs7gVre8eCqqzw/exec';
+
+const $ = s => document.querySelector(s);
+const ss = { get(k){ try { return sessionStorage.getItem(k); } catch(e){ return null; } }, set(k,v){ try { sessionStorage.setItem(k,v); } catch(e){} } };
+let pin = ss.get('cp-pin') || '', busy = false, stream = null, scanning = false, jsqrReady = null;
+
+function api(params) {
+  const q = new URLSearchParams(Object.assign({ pin }, params)).toString();
+  return fetch(ENDPOINT + '?' + q, { redirect: 'follow' }).then(r => r.json()).catch(() => jsonp(q));
+}
+function jsonp(q) {                         // fallback if the browser blocks the fetch
+  return new Promise((res, rej) => {
+    const cb = 'cb' + Math.random().toString(36).slice(2), s = document.createElement('script');
+    window[cb] = d => { res(d); s.remove(); delete window[cb]; };
+    s.onerror = () => { rej(new Error('network')); s.remove(); };
+    s.src = ENDPOINT + '?' + q + '&callback=' + cb; document.head.appendChild(s);
+  });
+}
+const show = (cls, big, name, meta, extra) => {
+  const r = $('#result'); r.innerHTML = '';
+  const d = document.createElement('div'); d.className = 'res ' + cls;
+  const b = document.createElement('div'); b.className = 'big'; b.textContent = big; d.appendChild(b);
+  if (name) { const n = document.createElement('div'); n.className = 'nm'; n.textContent = name; d.appendChild(n); }
+  if (meta) { const m = document.createElement('div'); m.className = 'meta'; m.textContent = meta; d.appendChild(m); }
+  if (extra) d.appendChild(extra);
+  r.appendChild(d); r.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+};
+
+async function unlock() {
+  pin = $('#pin').value.trim() || pin; $('#pinMsg').className = 'msg'; $('#pinMsg').textContent = 'Checking...';
+  try {
+    const d = await api({ action: 'ping' });
+    if (d && d.ok) { ss.set('cp-pin', pin); $('#pinMsg').textContent = 'Unlocked.'; $('#work').hidden = false; }
+    else { $('#pinMsg').className = 'msg bad'; $('#pinMsg').textContent = 'Wrong PIN, or the script is not updated yet.'; }
+  } catch (e) { $('#pinMsg').className = 'msg bad'; $('#pinMsg').textContent = 'No connection. Check the internet and try again.'; }
+}
+
+async function lookup(code) {
+  if (busy) return; busy = true;
+  code = String(code || '').trim().toUpperCase();
+  if (!code) { busy = false; return; }
+  show('warn', 'Checking...', code);
+  try {
+    const d = await api({ action: 'verify', code });
+    if (d.status === 'valid') {
+      let n = d.guests || 1; const wrap = document.createElement('div');
+      const st = document.createElement('div'); st.className = 'stepper';
+      const minus = document.createElement('button'); minus.type = 'button'; minus.textContent = '\u2212'; minus.setAttribute('aria-label', 'Fewer guests');
+      const num = document.createElement('b'); num.textContent = n; num.setAttribute('aria-live', 'polite');
+      const plus = document.createElement('button'); plus.type = 'button'; plus.textContent = '+'; plus.setAttribute('aria-label', 'More guests');
+      minus.onclick = () => { n = Math.max(1, n - 1); num.textContent = n; }; plus.onclick = () => { n = Math.min(d.guests, n + 1); num.textContent = n; };
+      st.append(minus, num, plus);
+      const go = document.createElement('button'); go.type = 'button'; go.textContent = 'Admit guests'; go.style.cssText = 'width:100%;margin-top:10px';
+      go.onclick = async () => {
+        go.disabled = true; go.textContent = 'Saving...';
+        try {
+          const c = await api({ action: 'checkin', code, arrived: n });
+          if (c.status === 'admitted') show('ok', 'Admitted', c.name, n + ' of ' + c.guests + ' guest(s) arrived');
+          else if (c.status === 'already') show('warn', 'Already checked in', c.name, c.at ? 'at ' + c.at : '');
+          else show('bad', 'Could not save', '', c.status || '');
+        } catch (e) { show('bad', 'No connection', '', 'Nothing was saved. Try again.'); }
+      };
+      wrap.append(st, go);
+      show('ok', 'Valid pass', d.name, 'Admits up to ' + d.guests + ' guest(s)', wrap);
+    } else if (d.status === 'already') show('warn', 'Already checked in', d.name, d.at ? 'at ' + d.at : '');
+    else if (d.status === 'not_found') show('bad', 'Not found', '', 'This code is not on the list: ' + code);
+    else if (d.status === 'declined') show('bad', 'RSVP was a decline', d.name, 'This guest said they could not attend.');
+    else if (d.status === 'bad_pin') show('bad', 'PIN not accepted', '', 'Re-enter the staff PIN.');
+    else show('bad', 'Problem', '', d.status || 'Unknown');
+  } catch (e) { show('bad', 'No connection', '', 'Check the internet and try again.'); }
+  busy = false;
+}
+
+/* ---- camera scanning ---- */
+function loadJsQR() {
+  if (window.jsQR) return Promise.resolve();
+  if (!jsqrReady) jsqrReady = new Promise((res, rej) => { const s = document.createElement('script'); s.src = 'assets/vendor/jsqr.js'; s.onload = res; s.onerror = rej; document.head.appendChild(s); });
+  return jsqrReady;
+}
+async function startScan() {
+  const msg = $('#camMsg');
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false });
+  } catch (e) { msg.className = 'msg bad'; msg.textContent = 'Camera not available. Allow camera access, or type the code below.'; return; }
+  const v = $('#vid'); v.srcObject = stream; await v.play(); $('#camBox').hidden = false; $('#scanBtn').textContent = 'Stop camera'; msg.className = 'msg'; msg.textContent = 'Point the camera at the guest\u2019s QR code.';
+  let det = null; if ('BarcodeDetector' in window) { try { det = new BarcodeDetector({ formats: ['qr_code'] }); } catch (e) { det = null; } }
+  if (!det) await loadJsQR();
+  const cv = document.createElement('canvas'), cx = cv.getContext('2d', { willReadFrequently: true });
+  scanning = true;
+  const loop = async () => {
+    if (!scanning) return;
+    if (!busy && v.readyState >= 2) {
+      let text = '';
+      try {
+        if (det) { const r = await det.detect(v); if (r.length) text = r[0].rawValue; }
+        else { const w = 480, h = Math.round(w * v.videoHeight / v.videoWidth) || 480; cv.width = w; cv.height = h; cx.drawImage(v, 0, 0, w, h); const im = cx.getImageData(0, 0, w, h); const r = window.jsQR(im.data, w, h); if (r) text = r.data; }
+      } catch (e) { /* keep scanning */ }
+      if (text && /^[A-Za-z0-9\-]{6,24}$/.test(text.trim())) { navigator.vibrate && navigator.vibrate(60); await lookup(text); await new Promise(r => setTimeout(r, 1800)); }
+    }
+    setTimeout(() => requestAnimationFrame(loop), 120);
+  };
+  loop();
+}
+function stopScan() { scanning = false; if (stream) stream.getTracks().forEach(t => t.stop()); stream = null; $('#camBox').hidden = true; $('#scanBtn').textContent = 'Scan QR pass with camera'; }
+
+$('#pinBtn').onclick = unlock; $('#pin').addEventListener('keydown', e => { if (e.key === 'Enter') unlock(); });
+$('#scanBtn').onclick = () => (scanning ? stopScan() : startScan());
+$('#lookBtn').onclick = () => lookup($('#code').value); $('#code').addEventListener('keydown', e => { if (e.key === 'Enter') lookup($('#code').value); });
+if (pin) { $('#pin').value = pin; unlock(); }
+</script>
+</body>
+</html>

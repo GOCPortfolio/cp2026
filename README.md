@@ -44,7 +44,7 @@ Your existing web app URL is already in `script.js` (`rsvp.endpoint`) and `check
 Note: browsers cannot read the reply from Google when the form is sent, so a guest could in rare cases see "Thank you" even if Google rejected it. Always do a live test and glance at the sheet during the RSVP period. The sheet is also your fallback at the door: press Ctrl+F and search the code.
 
 ## 5. Music
-`assets/music.mp3` is the song you supplied, compressed to about 1.2MB. It plays after the guest taps the seal (browsers require a tap). Guests can mute with the speaker button, and the site remembers their choice. Make sure you have the right to use the song publicly. To replace it, keep the name `music.mp3`, and compress with:
+`assets/music.mp3` is the song you supplied, compressed to about 1.3MB. It plays after the guest taps the seal (browsers require a tap). Guests can mute with the speaker button, and the site remembers their choice. Make sure you have the right to use the song publicly. To replace it, keep the name `music.mp3`, and compress with:
 `ffmpeg -i yoursong.mp3 -ac 1 -ar 32000 -b:a 44k assets/music.mp3`
 
 ## 6. Link preview (WhatsApp, Facebook, X)

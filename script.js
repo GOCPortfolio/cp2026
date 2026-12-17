@@ -32,7 +32,7 @@ const CONFIG = {
     { name: 'White',  hex: '#ffffff' },
     { name: 'Gold',   hex: '#ffaf1a', metal: true }
   ],
-  father: { name: 'Boma SparoJack', role: '' },        // set name to '' to hide the section
+  father: { name: 'H.H Chief Dr Boma Spero\u2011Jack', role: '' },        // set name to '' to hide the section
   story: {
     intro: 'And now, as I look forward to a new chapter with Cynthia, I see something beautiful in the journey. Perhaps some things took longer because there were lessons I needed to learn, growth I needed to experience, and a future I needed to prepare for.',
     moments: [
